@@ -1,0 +1,66 @@
+Fala! Entendi perfeitamente o cenário. O manual do CADURB/Sinter padroniza o formato técnico em que a Receita Federal espera receber os dados (o payload JSON/NDJSON), mas o desafio prático é que cada município brasileiro possui um sistema de gestão tributária diferente (como Betha, IPM, Governança Brasil, sistemas próprios, etc.).  
+PDF
++ 1
+
+Como a extração dos dados brutos muda de cidade para cidade, não existe uma "receita de bolo" única para ler os arquivos na origem. No entanto, o que nós podemos fazer é construir uma estratégia de integração flexível.
+
+Aqui estão as melhores abordagens para resolver isso:
+
+1. Estratégia de Arquitetura: Camada de Tradução (ETL / Adapter Pattern)
+Em vez de tentar fazer o seu sistema principal entender o arquivo de cada prefeitura, crie uma Camada Adapter (Tradutor).
+
+
+O Core do seu sistema: Sabe apenas ler o formato padronizado do arquivo unidades_imobiliarias.ndjson que você me enviou.  
+Desconhecido
+
+Os Adapters: Você cria um pequeno script ou "conector" específico para cada sistema de prefeitura. Esse conector pega o relatório bagunçado do município "X", extrai os dados e gera o JSON/NDJSON limpo que o Sinter exige.  
+PDF
++ 1
+
+2. O que nós podemos construir e automatizar juntos aqui?
+Com base nos documentos que você me passou, posso te ajudar a criar os componentes essenciais dessa engrenagem:
+
+A. Criar Validadores Locais Automatizados
+O manual orienta explicitamente a realizar validações locais antes de enviar os dados para a API, a fim de evitar sobrecarga e erros de rejeição (erro 400 ou 0011/0012). Podemos programar um validador (em Python, JavaScript ou na linguagem que você preferir) que varre o arquivo gerado e aponta os erros antes do envio.  
+PDF
++ 4
+
+Podemos codificar regras estritas do manual como:
+
+
+Se tipoImovel = 1 (Territorial): O campo tpArquitetonico não deve ser informado. Se areaConstruida ou anoConstrutivo estiverem preenchidos, o sistema vai rejeitar ou gerar falha.  
+PDF
++ 4
+
+
+Se tipoImovel = 2 (Predial): Os campos tpArquitetonico e anoConstrutivo passam a ser obrigatórios.  
+PDF
++ 2
+
+
+Se temBairro = true: O campo bairro no endereço torna-se obrigatório.  
+PDF
++ 1
+
+B. Mapeador de De/Para (Camada de Transformação)
+Você me fornece um exemplo de como os dados saem de um determinado município (pode ser um CSV, um dump de banco de dados ou um arquivo de texto) e nós montamos juntos o código que traduz e mapeia essas colunas para os nós exatos da API (DadosGeraisImovel, EnderecoImovel, Titular, etc.).  
+Desconhecido
+
+C. Automação do Fluxo de Envio e do Token (Bearer)
+Como o token Keycloak expira muito rápido (60 segundos, conforme a página 84 do manual) , o envio manual por ferramentas como o Postman pode se tornar exaustivo se feito em larga escala. Posso te ajudar a desenvolver o script que:  
+PDF
++ 2
+
+Autentica no endpoint do Sinter (seja em HOMOLOG ou PROD).  
+PDF
+
+Captura o access_token.  
+PDF
++ 1
+
+Realiza o disparo em lote (multipart/form-data via arquivo ZIP ou linha por linha via NDJSON).  
+PDF
++ 2
+
+Resumo do Próximo Passo
+Para sairmos da teoria e irmos para a prática, qual prefeitura ou sistema tributário municipal você precisa integrar primeiro? Se você tiver um exemplo de como os dados saem desse município "X", me mande aqui para desenharmos o primeiro tradutor!

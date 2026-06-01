@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntegraUI — Conversor SINTER</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">&lt;/&gt;</span>
+        <div>
+          <h1 class="brand-name">IntegraUI</h1>
+          <p class="brand-sub">Conversor de dados municipais para o formato SINTER · RFB</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-rfb">SINTER · RFB</span>
+        <button id="theme-toggle" class="theme-btn" title="Alternar tema" aria-label="Alternar tema claro/escuro">
+          <span class="theme-icon-light">☀</span>
+          <span class="theme-icon-dark">☽</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid-layout">
+
+      <!-- ── Coluna esquerda ──────────────────────────────── -->
+      <div class="col-left">
+
+        <!-- Etapa 1: Arquivo -->
+        <section class="step-card">
+          <div class="step-header">
+            <span class="step-num">1</span>
+            <div>
+              <h2 class="step-title">Arquivo de entrada</h2>
+              <p class="step-desc">Relatório exportado pelo sistema municipal</p>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="drop-zone">
+            <input id="arquivo" type="file" accept=".html,.htm,.xls,.xlsx,.ods,.json" hidden />
+
+            <div class="drop-visual" id="drop-visual">
+              <span class="drop-icon">&#8686;</span>
+              <p class="drop-text">Arraste ou <span class="drop-link">clique para selecionar</span></p>
+              <p class="drop-hint">HTML &middot; XLS &middot; XLSX &middot; ODS &middot; JSON</p>
+            </div>
+
+            <div class="file-chosen" id="file-chosen" hidden>
+              <span class="file-icon">&#128196;</span>
+              <div class="file-info">
+                <span class="file-name" id="file-name"></span>
+                <span class="file-size" id="file-size"></span>
+              </div>
+              <button type="button" class="file-clear" id="file-clear" title="Remover arquivo">&#10005;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Etapa 2: Configuração -->
+        <section class="step-card">
+          <div class="step-header">
+            <span class="step-num">2</span>
+            <div>
+              <h2 class="step-title">Configuração</h2>
+              <p class="step-desc">Sistema de origem e nome do arquivo de saída</p>
+            </div>
+          </div>
+
+          <p class="field-label">Sistema municipal</p>
+          <div class="adapter-group">
+            <label class="adapter-option">
+              <input type="radio" name="prefeitura" value="ipm" checked />
+              <span class="adapter-card">
+                <span class="adapter-name">IPM</span>
+                <span class="adapter-badge ok">Disponível</span>
+              </span>
+            </label>
+            <label class="adapter-option">
+              <input type="radio" name="prefeitura" value="betha" disabled />
+              <span class="adapter-card disabled">
+                <span class="adapter-name">Betha</span>
+                <span class="adapter-badge pending">Em breve</span>
+              </span>
+            </label>
+            <label class="adapter-option">
+              <input type="radio" name="prefeitura" value="govbr" disabled />
+              <span class="adapter-card disabled">
+                <span class="adapter-name">GovBr</span>
+                <span class="adapter-badge pending">Em breve</span>
+              </span>
+            </label>
+          </div>
+
+          <p class="field-label" style="margin-block-start:1.25rem">
+            Arquivo de saída <span class="optional">(opcional)</span>
+          </p>
+          <div class="input-wrap">
+            <input id="nomeSaida" type="text" placeholder="unidades_imobiliarias" class="text-input" />
+            <span class="input-suffix">.ndjson</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ── Coluna direita ────────────────────────────────── -->
+      <div class="col-right">
+
+        <!-- Etapa 3: Ações -->
+        <section class="step-card step-actions">
+          <div class="step-header">
+            <span class="step-num">3</span>
+            <div>
+              <h2 class="step-title">Gerar saída</h2>
+              <p class="step-desc">Visualize ou baixe o NDJSON completo</p>
+            </div>
+          </div>
+          <div class="button-group">
+            <button id="preview-btn" type="button" class="btn btn-secondary">
+              &#128269; Visualizar
+            </button>
+            <button id="convert-btn" type="button" class="btn btn-primary">
+              &#8659; Gerar NDJSON
+            </button>
+          </div>
+        </section>
+
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+
+        <div id="loading" class="loading" hidden>
+          <div class="spinner"></div>
+          <span id="loading-text">Processando...</span>
+        </div>
+
+        <!-- Ajuda CLI -->
+        <details class="help-card">
+          <summary class="help-summary">&#9432; Linha de comando (CLI)</summary>
+          <div class="help-body">
+            <p>Converta sem abrir a interface:</p>
+            <code class="cli-code">npm run convert -- arquivo.xls saida.ndjson --prefeitura ipm</code>
+            <p>Use <code style="background:none;color:inherit;padding:0">--validar</code> para verificar erros após gerar.</p>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- ── Pré-visualização (largura total) ──────────────── -->
+    <section class="preview-section" id="preview-section" hidden>
+      <div class="preview-header">
+        <h2 class="preview-title">Pré-visualização</h2>
+        <div id="preview-stats" class="preview-stats"></div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab active" data-tab="dados">Dados</button>
+        <button class="tab" data-tab="validacao">Validação</button>
+        <button class="tab" data-tab="json">JSON bruto</button>
+      </div>
+      <div class="tab-content" id="tab-dados"></div>
+      <div class="tab-content hidden" id="tab-validacao"></div>
+      <div class="tab-content hidden" id="tab-json">
+        <pre id="preview-json" class="code-block"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
